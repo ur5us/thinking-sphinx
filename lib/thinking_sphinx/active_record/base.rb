@@ -11,12 +11,14 @@ module ThinkingSphinx::ActiveRecord::Base
     #
     # If a method is overwritten later by something else, that's also fine - the
     # prefixed versions will still be there.
-    class_module = ThinkingSphinx::ActiveRecord::Base::ClassMethods
-    class_module.public_instance_methods.each do |method_name|
-      short_method = method_name.to_s.delete_prefix("sphinx_").to_sym
-      next if methods.include?(short_method)
-
-      define_singleton_method(short_method, method(method_name))
+    if ThinkingSphinx::Configuration.new.settings.fetch("extend_active_record_base")
+      class_module = ThinkingSphinx::ActiveRecord::Base::ClassMethods
+      class_module.public_instance_methods.each do |method_name|
+        short_method = method_name.to_s.delete_prefix("sphinx_").to_sym
+        next if methods.include?(short_method)
+  
+        define_singleton_method(short_method, method(method_name))
+      end
     end
 
     if ActiveRecord::VERSION::STRING.to_i >= 5
